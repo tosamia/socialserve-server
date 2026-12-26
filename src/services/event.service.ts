@@ -1,4 +1,4 @@
-import mongoose, { FilterQuery } from "mongoose";
+import mongoose, { QueryFilter } from "mongoose";
 import { EventModel, Event } from "../models/Event";
 import { EventRegistrationModel } from "../models/EventRegistration";
 import { ApiError } from "../utils/ApiError";
@@ -30,7 +30,8 @@ function isTransactionUnsupportedError(error: unknown): boolean {
   return (
     msg.includes("transaction numbers are only allowed") ||
     msg.includes("replica set") ||
-    (msg.includes("transaction") && msg.includes("not supported"))
+    (msg.includes("transaction") && msg.includes("not supported")) ||
+    (msg.includes("retryable writes") && msg.includes("does not support"))
   );
 }
 
@@ -38,7 +39,7 @@ export async function getUpcomingEvents(query: UpcomingEventsQuery) {
   const { page, limit, search, type } = query;
   const now = new Date();
 
-  const filter: FilterQuery<Event> = {
+  const filter: QueryFilter<Event> = {
     eventDate: { $gte: now },
   };
 
