@@ -35,6 +35,7 @@ See `.env.example`. Never commit real secrets.
 
 | Variable | Purpose |
 |---|---|
+| `PORT` | HTTP listen port (Render sets this automatically, default `10000`; local default `5000`) |
 | `MONGODB_URI` | MongoDB connection for `events` and `event_registrations` |
 | `CLIENT_URL` | Comma-separated allowed frontend origin(s) for CORS |
 | `BETTER_AUTH_URL` | URL of the Next.js app that hosts BetterAuth; used to derive `/api/auth/jwks`, issuer, and audience |
@@ -47,7 +48,7 @@ npx tsx scripts/verify-mongo-write-read-delete.ts
 Checks a temporary document for connect, write, read, and delete, then cleans up.
 
 ## Deployment (Render)
-`render.yaml` provides a Render Blueprint (region: Singapore, health check: `/api/v1/health`). Set these secrets in the Render Dashboard (never commit them):
+`render.yaml` provides a Render Blueprint (region: Singapore, health check: `/api/v1/health`). Build with `npm ci --include=dev && npm run build` and start with `npm start`; Render supplies `PORT` (do not override it — the server binds to `0.0.0.0:$PORT`). Set these secrets in the Render Dashboard (never commit them):
 - `MONGODB_URI` — MongoDB Atlas connection string for the deployed database
 - `BETTER_AUTH_URL` — deployed Vercel frontend URL (JWKS/issuer/audience derive from this)
 - `CLIENT_URL` — deployed Vercel frontend URL for CORS
