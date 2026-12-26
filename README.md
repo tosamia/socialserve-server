@@ -46,6 +46,14 @@ npx tsx scripts/verify-mongo-write-read-delete.ts
 ```
 Checks a temporary document for connect, write, read, and delete, then cleans up.
 
+## Deployment (Render)
+`render.yaml` provides a Render Blueprint (region: Singapore, health check: `/api/v1/health`). Set these secrets in the Render Dashboard (never commit them):
+- `MONGODB_URI` — MongoDB Atlas connection string for the deployed database
+- `BETTER_AUTH_URL` — deployed Vercel frontend URL (JWKS/issuer/audience derive from this)
+- `CLIENT_URL` — deployed Vercel frontend URL for CORS
+
+If your Atlas cluster uses an IP access list, open the Render service → **Connect → Outbound**, copy that region's outbound CIDR ranges, and add them to the Atlas Network Access list (or configure dedicated static outbound IPs). Verify with `GET https://<render-service>/api/v1/health` that `data.db.connected` is `true`.
+
 ## Notes
 - No secrets are committed. Use `.env` locally and platform env vars in production.
 - BetterAuth-managed collections are controlled by BetterAuth (Next.js side). This server manages app collections like `events` and `event_registrations`.

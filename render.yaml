@@ -1,0 +1,21 @@
+# Render Blueprint for SocialServe API (B14-A08)
+# Secrets are not stored here; set them in the Render Dashboard (sync: false).
+services:
+  - type: web
+    name: socialserve-server
+    runtime: node
+    region: singapore
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: CLIENT_URL
+        sync: false
