@@ -28,6 +28,14 @@ app.use(
   })
 );
 
+// Public capability flag so the Vercel frontend can enable Google sign-in based
+// on the server's actual BetterAuth configuration (no secrets exposed).
+app.get("/api/auth/providers", (_req, res) => {
+  res.json({
+    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+  });
+});
+
 // BetterAuth must be mounted before express.json() so it receives the raw request
 // body (and can read/set cookies). Mounted here on the Express service that has
 // the verified Atlas connection; Vercel proxies /api/auth/* to this path.
