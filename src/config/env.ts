@@ -10,6 +10,7 @@ export type Env = {
   MONGODB_URI?: string;
   CLIENT_URLS: string[];
   BETTER_AUTH_URL?: string;
+  BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_JWKS_URL?: string;
   BETTER_AUTH_ISSUER?: string;
   BETTER_AUTH_AUDIENCE?: string;
@@ -64,6 +65,7 @@ export const env: Env = {
   MONGODB_URI: optionalMongoUri(process.env.MONGODB_URI),
   CLIENT_URLS: parseClientUrls(process.env.CLIENT_URL),
   BETTER_AUTH_URL: betterAuthUrl,
+  BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
   BETTER_AUTH_JWKS_URL: optionalUrl("BETTER_AUTH_JWKS_URL", process.env.BETTER_AUTH_JWKS_URL),
   // Keep issuer/audience consistent with BetterAuth (defaults to BETTER_AUTH_URL).
   BETTER_AUTH_ISSUER: optionalUrl("BETTER_AUTH_ISSUER", process.env.BETTER_AUTH_ISSUER) ?? betterAuthUrl,

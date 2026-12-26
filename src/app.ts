@@ -1,5 +1,8 @@
 ﻿import cors from "cors";
 import express from "express";
+import mongoose from "mongoose";
+import { toNodeHandler } from "better-auth/node";
+import { getAuth } from "./config/auth";
 import { env } from "./config/env";
 import { healthRouter } from "./routes/health.routes";
 import { eventRouter } from "./routes/event.routes";
@@ -24,6 +27,24 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
+// BetterAuth must be mounted before express.json() so it receives the raw request
+// body (and can read/set cookies). Mounted here on the Express service that has
+// the verified Atlas connection; Vercel proxies /api/auth/* to this path.
+const authHandler = toNodeHandler({
+  handler: (request: Request) => getAuth().handler(request),
+});
+
+app.all("/api/auth/*", (req, res, next) => {
+  if (mongoose.connection.readyState !== 1 || !env.BETTER_AUTH_SECRET) {
+    res.status(503).json({
+      success: false,
+      message: "Authentication is temporarily unavailable (database or BETTER_AUTH_SECRET missing).",
+    });
+    return;
+  }
+  next();
+}, authHandler);
 
 app.use(express.json({ limit: "1mb" }));
 
